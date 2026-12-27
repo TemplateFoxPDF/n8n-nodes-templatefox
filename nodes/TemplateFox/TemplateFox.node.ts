@@ -586,7 +586,14 @@ export class TemplateFox implements INodeType {
 	methods = {
 		loadOptions: {
 			async getTemplates(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
-				const response = await templateFoxApiRequest.call(this, 'GET', '/v1/templates');
+				// The node only renders PDFs: image templates would be rejected by the API.
+				const response = await templateFoxApiRequest.call(
+					this,
+					'GET',
+					'/v1/templates',
+					undefined,
+					{ kind: 'pdf' },
+				);
 
 				if (!response?.templates) {
 					return [];

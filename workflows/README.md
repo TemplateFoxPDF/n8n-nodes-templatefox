@@ -10,6 +10,8 @@ Ready-to-import workflow templates for [n8n](https://n8n.io) using the [Template
 | AI Payment to Receipt | `ai-payment-to-receipt.json` | Stripe charge → AI categorizes payment → generates receipt PDF → emails customer |
 | Order to Packing Slip & Label | `order-to-packing-slip-and-label.json` | Webhook receives order → generates packing slip + shipping label PDFs in parallel |
 | Form to PDF | `form-to-pdf.json` | n8n form submission → maps to template → generates PDF → emails recipient |
+| Google Sheets to Certificate | `google-sheets-to-certificate.json` | New completion row → generates PDF/A-2b certificate → emails participant + archives to Drive + writes back to source sheet |
+| Calendly Booking to Confirmation | `calendly-to-booking-confirmation.json` | New Calendly booking → branded confirmation PDF → emails invitee with PDF attached + archives to Drive |
 
 ## How to Use
 
@@ -40,10 +42,12 @@ These workflows are also available on the n8n workflow library:
 
 | Workflow | n8n.io Link |
 |----------|-------------|
-| Stripe Payment to Invoice | _pending_ |
+| Stripe Payment to Invoice | https://n8n.io/workflows/14761-generate-invoice-pdfs-from-stripe-payments-using-templatefox-gmail-and-drive/ |
 | AI Payment to Receipt | _pending_ |
 | Order to Packing Slip & Label | _pending_ |
 | Form to PDF | _pending_ |
+| Google Sheets to Certificate | _pending_ |
+| Calendly Booking to Confirmation | _pending_ |
 
 ## Prerequisites
 
@@ -290,3 +294,19 @@ Shows a success confirmation message to the user who submitted the form, confirm
 
 **Note:** This template uses the [TemplateFox community node](https://www.npmjs.com/package/n8n-nodes-templatefox). Install it from Settings → Community Nodes.
 ```
+
+---
+
+### 5. Issue branded certificate PDFs from Google Sheets using TemplateFox
+
+**File:** `google-sheets-to-certificate.json`
+
+**Description (paste in form):** See `google-sheets-to-certificate.md`
+
+---
+
+### 6. Send branded booking confirmation PDFs from Calendly using TemplateFox
+
+**File:** `calendly-to-booking-confirmation.json`
+
+**Description (paste in form):** See `calendly-to-booking-confirmation.md`

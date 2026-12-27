@@ -1,0 +1,225 @@
+{
+  "name": "Calendly Booking → Branded Confirmation PDF → Gmail + Google Drive",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "### Calendly → Branded Booking Confirmation PDF → Gmail + Drive\nTurn every Calendly booking into a **branded PDF confirmation** — with your logo, host photo, prep questions, and reschedule links — sent automatically to the invitee and archived in Drive. Replace the plain-text Calendly email with something that looks worth your hourly rate.\n\n**Full tutorial:** [templatefox.com/n8n/calendly-pdf-confirmation](https://templatefox.com/n8n/calendly-pdf-confirmation)\n\n### How it works\n1. **Calendly Trigger** fires on every new booking (`invitee.created`)\n2. **TemplateFox** maps the booking data — invitee, event, host, location, prep answers — to your confirmation template and renders a branded PDF\n3. The PDF is **downloaded** and **archived** to your Google Drive folder\n4. The confirmation is **emailed** to the invitee with the PDF attached and a permanent Drive link as backup\n\n### Setup\n- [ ] Connect **Calendly** OAuth2 in the trigger and select the `invitee.created` event\n- [ ] Install the **TemplateFox** community node (`n8n-nodes-templatefox`)\n- [ ] Add your **TemplateFox** API key — [get one free](https://app.templatefox.com)\n- [ ] Pick a [booking confirmation template](https://templatefox.com/templates/booking-confirmation) (or design one in the editor) and select it in the TemplateFox node\n- [ ] Map each field — drag from the Calendly trigger output panel onto the matching template field\n- [ ] Connect **Google Drive** OAuth2 and set your archive folder ID\n- [ ] Connect **Gmail** OAuth2\n\n### Customize\n- Set your logo, brand colours, and host photo **directly in the TemplateFox template editor** — they never change between bookings\n- Add a **Slack** node after the Drive step to ping the host in #bookings with the prep answers\n- Add an **IF** node to branch on event type (e.g. send a different PDF for paid vs free events)\n- Add a second **Gmail** node CC'ing the host with the same PDF\n- Replace the Drive archive with **Notion** or **Airtable** if your team tracks bookings there\n- Swap the trigger event for `invitee.canceled` to send a follow-up cancellation PDF",
+        "height": 1100,
+        "width": 460
+      },
+      "id": "cb000001-0000-4000-a000-000000000001",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -540,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Watch bookings\nFires on every new Calendly booking (`invitee.created`).",
+        "height": 360,
+        "width": 280,
+        "color": 7
+      },
+      "id": "cb000001-0000-4000-a000-000000000002",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Generate\nMap the booking payload to your confirmation template and render a branded PDF.",
+        "height": 360,
+        "width": 600,
+        "color": 7
+      },
+      "id": "cb000001-0000-4000-a000-000000000003",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        280,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Deliver & archive\nUpload the PDF to Drive for your records, then email the invitee with the PDF attached and a permanent Drive link as backup.",
+        "height": 360,
+        "width": 600,
+        "color": 7
+      },
+      "id": "cb000001-0000-4000-a000-000000000004",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        900,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "events": [
+          "invitee.created"
+        ]
+      },
+      "id": "cb000001-0000-4000-a000-000000000010",
+      "name": "New Calendly Booking",
+      "type": "n8n-nodes-base.calendlyTrigger",
+      "typeVersion": 1,
+      "position": [
+        20,
+        20
+      ],
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "operation": "generatePdf",
+        "templateId": "",
+        "dataInputMode": "fields",
+        "templateFields": {
+          "mappingMode": "defineBelow",
+          "value": null
+        },
+        "options": {
+          "filename": "=booking-{{ ($json.payload?.email || 'invitee').replace('@', '-at-') }}"
+        }
+      },
+      "id": "cb000001-0000-4000-a000-000000000011",
+      "name": "TemplateFox",
+      "type": "n8n-nodes-templatefox.templateFox",
+      "typeVersion": 1,
+      "position": [
+        320,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "cb000001-0000-4000-a000-000000000012",
+      "name": "Download PDF",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        620,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "upload",
+        "name": "=booking-{{ ($('New Calendly Booking').first().json.payload?.email || 'invitee').replace('@', '-at-') }}.pdf",
+        "folderId": "",
+        "options": {
+          "simplifyOutput": false
+        }
+      },
+      "id": "cb000001-0000-4000-a000-000000000013",
+      "name": "Archive to Google Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        940,
+        20
+      ],
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('New Calendly Booking').first().json.payload?.email }}",
+        "subject": "=📅 Confirmed: {{ $('New Calendly Booking').first().json.payload?.scheduled_event?.name }}",
+        "emailType": "html",
+        "message": "=<p>Hi {{ $('New Calendly Booking').first().json.payload?.name }},</p>\n<p>Your booking for <strong>{{ $('New Calendly Booking').first().json.payload?.scheduled_event?.name }}</strong> is confirmed. Your branded confirmation is attached as a PDF.</p>\n<p style=\"color:#555\">\n  <strong>When:</strong> {{ $('New Calendly Booking').first().json.payload?.scheduled_event?.start_time }} ({{ $('New Calendly Booking').first().json.payload?.timezone }})<br>\n  <strong>Where:</strong> {{ $('New Calendly Booking').first().json.payload?.scheduled_event?.location?.join_url || $('New Calendly Booking').first().json.payload?.scheduled_event?.location?.location || 'See attached PDF' }}\n</p>\n<p>\n  <a href=\"{{ $json.webViewLink }}\" style=\"display:inline-block;padding:10px 16px;background:#111;color:#fff;text-decoration:none;border-radius:6px;font-weight:600\">Open in Google Drive</a>\n  &nbsp;\n  <a href=\"{{ $('New Calendly Booking').first().json.payload?.reschedule_url }}\" style=\"color:#555\">Reschedule</a>\n  &nbsp;·&nbsp;\n  <a href=\"{{ $('New Calendly Booking').first().json.payload?.cancel_url }}\" style=\"color:#555\">Cancel</a>\n</p>\n<p>Talk soon!</p>",
+        "options": {
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {
+                "property": "data"
+              }
+            ]
+          }
+        }
+      },
+      "id": "cb000001-0000-4000-a000-000000000014",
+      "name": "Email Invitee",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1200,
+        20
+      ],
+      "credentials": {}
+    }
+  ],
+  "connections": {
+    "New Calendly Booking": {
+      "main": [
+        [
+          {
+            "node": "TemplateFox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TemplateFox": {
+      "main": [
+        [
+          {
+            "node": "Download PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download PDF": {
+      "main": [
+        [
+          {
+            "node": "Archive to Google Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Archive to Google Drive": {
+      "main": [
+        [
+          {
+            "node": "Email Invitee",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false,
+    "binaryMode": "separate"
+  },
+  "pinData": {}
+}
